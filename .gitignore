@@ -11,3 +11,8 @@ __pycache__/
 
 # OS
 .DS_Store
+
+# Census: boundary files are re-downloaded automatically; ACS CSVs in data/external/ ARE committed
+data/external/geo/
+# Personal Census API key - never commit
+.census_api_key
