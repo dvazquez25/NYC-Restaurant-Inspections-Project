@@ -14,6 +14,13 @@ zips = area_summary("zip", min_restaurants=30)          # one row per zip code, 
 
 **Score direction:** NYC inspection scores are penalty points, so **lower = better**. 0-13 = A, 14-27 = B, 28+ = C.
 
+**Time window:** every table covers inspections from **2023-01-01 to 2026-08-25** (`ANALYSIS_START` in
+`src/cleaning.py`). Older rows are only the retained history of still-active restaurants (~5% of
+inspections), so they are dropped. All metrics and targets are computed within the window. Two restaurant
+columns deliberately use the **full** record instead: `had_prepermit` (ever had a pre-permit inspection =
+opened recently) and `first_inspection_full` (earliest inspection on record, back to 2007). `first_inspection`
+and `last_inspection` are within the window. August 2026 is a partial month, so leave it out of monthly charts.
+
 ---
 
 ## `area_summary(level, min_restaurants=1, with_geometry=False)` (start here for visual analytics)
