@@ -239,7 +239,14 @@ def load_restaurants_census(rebuild: bool = False) -> pd.DataFrame:
     path = PROCESSED_DIR / "restaurants_census.parquet"
     if rebuild or not path.exists():
         return build_restaurants_census()
-    return pd.read_parquet(path)
+    rc = pd.read_parquet(path)
+    # Stale if built from pre-analysis-window tables, or older than the cleaned restaurants table
+    restaurants_file = PROCESSED_DIR / "restaurants.parquet"
+    if ("first_inspection_full" not in rc.columns
+            or (restaurants_file.exists() and restaurants_file.stat().st_mtime > path.stat().st_mtime)):
+        print("Cached restaurants_census is out of date -> rebuilding...")
+        return build_restaurants_census()
+    return rc
 
 
 # --------------------------------------------------------------------------------------------
