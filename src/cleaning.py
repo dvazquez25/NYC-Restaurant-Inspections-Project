@@ -51,6 +51,12 @@ SEASONS = {12: "Winter", 1: "Winter", 2: "Winter",
 
 CHAIN_MIN_LOCATIONS = 5  # a normalized business name appearing at >= this many restaurants = chain
 
+# Analysis window start. Pre-2023 rows are only the retained history of still-active restaurants
+# (~5% of inspections, thin and survivor-biased: coverage ramps up through 2022). Every table, and
+# every restaurant-level target, is built from inspections on or after this date. The data runs
+# through 2026-08-25 (snapshot of 08/31/26), so no end cutoff is applied here.
+ANALYSIS_START = pd.Timestamp("2023-01-01")
+
 
 # --------------------------------------------------------------------------------------------
 # Step 1: load + row-level cleaning
@@ -105,6 +111,17 @@ def clean_raw(raw: pd.DataFrame, verbose: bool = True) -> tuple[pd.DataFrame, li
         "36" + df["boro"].map(BORO_COUNTY_FIPS) + df["census_tract"].fillna(""),
         None,
     )
+
+    # 7. Keep only the analysis window (2023 onward; see ANALYSIS_START for the reasoning).
+    #    The window limits which inspections we ANALYZE, not what we know about a restaurant's past,
+    #    so two history facts are taken from the full record first (e.g. a restaurant whose pre-permit
+    #    visit was in Dec 2022 is still "new" in 2023; Phase 4 relies on this flag).
+    by_camis = df.groupby("camis")
+    df["first_inspection_full"] = by_camis["inspection_date"].transform("min")
+    df["had_prepermit"] = (df["inspection_program"].str.startswith("Pre-permit", na=False)
+                           .groupby(df["camis"]).transform("any"))
+    df = df[df["inspection_date"] >= ANALYSIS_START]
+    log.append((f"drop inspections before {ANALYSIS_START.date()} (analysis window)", len(df)))
 
     if verbose:
         for step, n in log:
@@ -169,7 +186,8 @@ def build_restaurants(df: pd.DataFrame, inspections: pd.DataFrame) -> pd.DataFra
                 .groupby("camis").tail(1)
                 .set_index("camis")[["dba", "boro", "zipcode", "cuisine_description", "nta",
                                      "community_board", "council_district", "tract_geoid",
-                                     "latitude", "longitude"]])
+                                     "latitude", "longitude",
+                                     "first_inspection_full", "had_prepermit"]])  # full-history facts
 
     # Chain vs independent: normalize names so "DUNKIN" and "DUNKIN'" match
     latest["dba_normalized"] = (latest["dba"].str.upper()
@@ -179,13 +197,12 @@ def build_restaurants(df: pd.DataFrame, inspections: pd.DataFrame) -> pd.DataFra
     latest["n_locations"] = locations
     latest["is_chain"] = locations >= CHAIN_MIN_LOCATIONS
 
-    # Inspection history (all inspection types)
+    # Inspection history within the analysis window (all inspection types)
     hist = inspections.groupby("camis").agg(
         first_inspection=("inspection_date", "min"),
         last_inspection=("inspection_date", "max"),
         n_inspections=("inspection_date", "size"),
         n_closures=("is_closure", "sum"),
-        had_prepermit=("inspection_program", lambda s: s.str.startswith("Pre-permit").any()),
     )
 
     # ---- PRIMARY TARGET: average score on initial cycle inspections ----
@@ -243,7 +260,12 @@ def load_tables(rebuild: bool = False):
     files = [PROCESSED_DIR / f"{n}.parquet" for n in ("violations", "inspections", "restaurants")]
     if rebuild or not all(f.exists() for f in files):
         return build_all(save=True)
-    return tuple(pd.read_parquet(f) for f in files)
+    tables = tuple(pd.read_parquet(f) for f in files)
+    # Cached files built before the analysis window existed (or with a different window) are stale
+    if tables[1]["inspection_date"].min() < ANALYSIS_START or "first_inspection_full" not in tables[2]:
+        print("Cached tables predate the current analysis window -> rebuilding (~35s)...")
+        return build_all(save=True)
+    return tables
 
 
 if __name__ == "__main__":
