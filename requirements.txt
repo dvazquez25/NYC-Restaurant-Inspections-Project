@@ -4,3 +4,8 @@ matplotlib
 seaborn
 pyarrow
 ipykernel
+geopandas
+requests
+scipy
+scikit-learn
+statsmodels
