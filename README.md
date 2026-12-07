@@ -1,7 +1,6 @@
 # NYC-Restaurant-Inspections-Project
 Analyzing the New York City restaurant dining landscape and public health compliance using the Department of Health and Mental Hygiene (DOHMH) Restaurant Inspection dataset to evaluate food safety standards, violation patterns, spatial and temporal trends, and inspection outcome drivers.
 
-DSBA/MBAD 6211 group project · Presentation: Dec 9, 2026
 
 ## Getting started (first time)
 
@@ -63,11 +62,4 @@ No Census API key is needed; the Census data is already in `data/external/`.
 | `outputs/figures/` | Saved charts for the report and slides |
 | `docs/data_dictionary.md` | Column definitions and sources |
 
-## Team git workflow
 
-1. **`git pull` before you start working** every time.
-2. **Only edit your own notebook(s).** Notebooks merge badly, so never save over a teammate's notebook.
-   Want to build on someone's work? Make a copy with your own name.
-3. Shared code goes in `src/`. Tell the group before changing a function others use.
-4. **Never commit data files** from `data/raw/` or `data/processed/` (`.gitignore` blocks them; check `git status`).
-5. When you finish a chunk: `git add -A`, `git commit -m "what you did"`, `git push`.
