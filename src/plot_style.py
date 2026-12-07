@@ -10,7 +10,7 @@ Rules of thumb (keep the final presentation consistent):
   * Magnitude on a map    -> SEQUENTIAL colormap (light = low, dark = high)
   * Better/worse vs a midpoint (e.g. cuisine_adj_score, where 0 = typical) -> DIVERGING, centered at 0
   * Context / "everything else" -> COLORS["context"] (gray)
-  * Save figures to outputs/figures/ with a phase prefix, e.g. "05b_zip_income_map.png", dpi=200
+  * Save figures to outputs/figures/ with the notebook number as prefix, e.g. "07_zip_income_map.png", dpi=200
 """
 
 import matplotlib.pyplot as plt

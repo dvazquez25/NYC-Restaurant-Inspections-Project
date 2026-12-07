@@ -51,8 +51,13 @@ No Census API key is needed; the Census data is already in `data/external/`.
 | `src/census.py` | Census ACS merge, `area_summary()`, map shapes |
 | `src/plot_style.py` | Shared colors and chart style |
 | `notebooks/01_cleaning.ipynb` | Cleaning decisions, explained and validated |
-| `notebooks/05_census.ipynb` | Census integration + key demographic findings |
-| `notebooks/05b_census_eda.ipynb` | Starter notebook for census visual analytics (examples + ideas) |
+| `notebooks/02_aggregate_metrics.ipynb` | Critical violation rate, violations per cycle, monthly closure rate |
+| `notebooks/03_compliance_analytics.ipynb` | Grade outcomes by borough, cuisine, zip and time |
+| `notebooks/04_text_mining.ipynb` | Violation text mining / topics |
+| `notebooks/05_time_series.ipynb` | Trends, seasonality, geographic differences, forecasting |
+| `notebooks/06_census_integration.ipynb` | Census integration + key demographic findings |
+| `notebooks/07_census_eda.ipynb` | Census visual analytics: maps, neighborhoods, demographics |
+| `notebooks/08_drivers_model.ipynb` | Drivers model: linear, logistic, random forest, gradient boosting |
 | `data/external/` | Census ACS tables, NTA names, NYC map shapes (committed) |
 | `data/raw/`, `data/processed/` | Raw CSV and cached tables (**not** committed) |
 | `outputs/figures/` | Saved charts for the report and slides |
